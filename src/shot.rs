@@ -2,30 +2,6 @@ use std::path::PathBuf;
 
 pub const CHROME_ENV_VAR: &str = "PWR_VIEWGEN_CHROME";
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn not_found_error_names_env_escape_hatch_and_tried_paths() {
-        let err = ShotError::NotFound {
-            tried: vec!["/usr/bin/chromium".into(), "/usr/bin/google-chrome".into()],
-        };
-        let message = err.to_string();
-        assert!(message.contains("PWR_VIEWGEN_CHROME"), "got: {message}");
-        assert!(message.contains("/usr/bin/chromium"));
-        assert!(message.contains("/usr/bin/google-chrome"));
-    }
-
-    #[test]
-    fn executable_check_rejects_missing_or_non_file_paths() {
-        assert!(!is_executable(&PathBuf::from(
-            "/nonexistent/pwr_viewgen-chrome-probe"
-        )));
-        assert!(!is_executable(&PathBuf::from("/dev/null")));
-    }
-}
-
 #[derive(Debug, thiserror::Error)]
 pub enum ShotError {
     #[error(
@@ -262,4 +238,28 @@ fn running_as_root() -> bool {
 #[cfg(not(unix))]
 fn running_as_root() -> bool {
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn not_found_error_names_env_escape_hatch_and_tried_paths() {
+        let err = ShotError::NotFound {
+            tried: vec!["/usr/bin/chromium".into(), "/usr/bin/google-chrome".into()],
+        };
+        let message = err.to_string();
+        assert!(message.contains("PWR_VIEWGEN_CHROME"), "got: {message}");
+        assert!(message.contains("/usr/bin/chromium"));
+        assert!(message.contains("/usr/bin/google-chrome"));
+    }
+
+    #[test]
+    fn executable_check_rejects_missing_or_non_file_paths() {
+        assert!(!is_executable(&PathBuf::from(
+            "/nonexistent/pwr_viewgen-chrome-probe"
+        )));
+        assert!(!is_executable(&PathBuf::from("/dev/null")));
+    }
 }
